@@ -40,3 +40,34 @@ test('invoice of 10000 cents for ES has tax 2100 and total 12100', () => {
 test('lowercase es is refused like any unknown region', () => {
   assert.throws(() => taxFor(10000, 'es'), { message: 'Unknown tax region: es' });
 });
+
+const { taxRateFor } = require('../src/tax');
+const inv = (region) => ({ region, lines: [{ description: 'x', quantity: 1, unitPriceCents: 10000 }] });
+
+test('result reports taxRatePercent for IN and US', () => {
+  const r = calculateInvoice(inv('IN'));
+  assert.equal(r.taxRatePercent, 18);
+  assert.equal(typeof r.taxRatePercent, 'number');
+  assert.equal(calculateInvoice(inv('US')).taxRatePercent, 0);
+});
+
+test('result reports taxRatePercent for UK, DE, ES', () => {
+  assert.equal(calculateInvoice(inv('UK')).taxRatePercent, 20);
+  assert.equal(calculateInvoice(inv('DE')).taxRatePercent, 19);
+  assert.equal(calculateInvoice(inv('ES')).taxRatePercent, 21);
+});
+
+test('unknown region is still refused', () => {
+  assert.throws(() => calculateInvoice(inv('FR')), { message: 'Unknown tax region: FR' });
+  assert.throws(() => taxRateFor('FR'), { message: 'Unknown tax region: FR' });
+});
+
+test('existing result fields are unchanged', () => {
+  const r = calculateInvoice(inv('IN'));
+  assert.equal(r.subtotalCents, 10000);
+  assert.equal(r.discountCents, 0);
+  assert.equal(r.taxCents, 1800);
+  assert.equal(r.totalCents, 11800);
+  assert.deepEqual(r.lines, [{ description: 'x', totalCents: 10000 }]);
+  assert.deepEqual(Object.keys(r).sort(), ['discountCents', 'lines', 'subtotalCents', 'taxCents', 'taxRatePercent', 'totalCents']);
+});
