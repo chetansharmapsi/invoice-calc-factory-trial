@@ -40,3 +40,19 @@ test('invoice of 10000 cents for ES has tax 2100 and total 12100', () => {
 test('lowercase es is refused like any unknown region', () => {
   assert.throws(() => taxFor(10000, 'es'), { message: 'Unknown tax region: es' });
 });
+
+test('IT is accepted at 22%', () => {
+  assert.equal(taxFor(10000, 'IT'), 2200);
+});
+
+test('invoice of 10000 cents for IT has tax 2200 and total 12200', () => {
+  const r = calculateInvoice({ region: 'IT', lines: [{ description: 'Widget', quantity: 1, unitPriceCents: 10000 }] });
+  assert.equal(r.subtotalCents, 10000);
+  assert.equal(r.taxCents, 2200);
+  assert.equal(r.totalCents, 12200);
+});
+
+test('FR and lowercase it are still refused', () => {
+  assert.throws(() => taxFor(10000, 'FR'), { message: 'Unknown tax region: FR' });
+  assert.throws(() => taxFor(10000, 'it'), { message: 'Unknown tax region: it' });
+});

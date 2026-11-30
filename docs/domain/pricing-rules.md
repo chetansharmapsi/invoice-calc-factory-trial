@@ -24,6 +24,7 @@ Owner: billing team. These are the rules the business has agreed. Code follows t
 | US | 0% |
 | DE | 19% |
 | ES | 21% |
+| IT | 22% |
 
 An invoice for a region not in this table must be refused. Charging zero tax by mistake is worse
 than refusing the invoice.
