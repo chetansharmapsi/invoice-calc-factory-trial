@@ -39,7 +39,8 @@ acceptance criteria name this change. No other edit to that document.
 3. `test/tax.test.js` (append):
    - `taxFor(10000, 'PT')` is 2300 (AC-1).
    - `calculateInvoice` with one line totalling 10000 and region `PT` gives `taxCents` 2300 and `totalCents` 12300 (AC-2).
-   - `FR` still throws `Unknown tax region: FR`; lowercase `pt` also throws (AC-3).
+   - `FR` still throws `Unknown tax region: FR` (AC-3).
+   - A separate test: lowercase `pt` is refused, `taxFor(10000, 'pt')` throws `Unknown tax region: pt` (AC-3).
    - Existing tests stay as they are (AC-5).
 
 ## Open questions
