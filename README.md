@@ -11,7 +11,7 @@ team" and the rules in `docs/` are invented for the trial.
 
 | Path | What it holds |
 |---|---|
-| `src/` | The library. Public API: `calculateInvoice`, `formatCents` |
+| `src/` | The library. Public API: `calculateInvoice`, `formatCents`, `formatInvoiceSummary` |
 | `test/` | Tests. Run with `npm test` (Node 18+, no dependencies) |
 | `docs/domain/pricing-rules.md` | The invented business rules the code must follow |
 | `docs/features/bulk-discount/requirements.md` | One feature already groomed by a person, ready to design |

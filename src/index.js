@@ -3,6 +3,7 @@ const { lineTotal } = require('./lines');
 const { taxFor } = require('./tax');
 const { bulkDiscountFor } = require('./discount');
 const { formatCents } = require('./money');
+const { formatInvoiceSummary } = require('./summary');
 
 /**
  * Calculate an invoice.
@@ -21,4 +22,4 @@ function calculateInvoice(invoice) {
   return { subtotalCents, discountCents, taxCents, totalCents: netCents + taxCents, lines };
 }
 
-module.exports = { calculateInvoice, formatCents };
+module.exports = { calculateInvoice, formatCents, formatInvoiceSummary };
