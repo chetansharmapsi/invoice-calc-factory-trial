@@ -35,3 +35,10 @@ No discount exists in the product today. The agreed rule for the first one is in
 
 - A discount never makes any amount negative.
 - A discount is shown on the invoice as its own amount, so the customer can see it.
+
+## Limits
+
+- An invoice has at most 100 lines.
+- A line has a quantity of at most 10000.
+- A unit price is at most 100000000 cents.
+- A line description has at most 200 characters.
