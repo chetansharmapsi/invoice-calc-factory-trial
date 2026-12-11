@@ -71,3 +71,21 @@ test('existing result fields are unchanged', () => {
   assert.deepEqual(r.lines, [{ description: 'x', totalCents: 10000 }]);
   assert.deepEqual(Object.keys(r).sort(), ['discountCents', 'lines', 'subtotalCents', 'taxCents', 'taxRatePercent', 'totalCents']);
 });
+
+test('NL is accepted at 21%', () => {
+  assert.equal(require('../src/tax').taxRateFor('NL'), 21);
+});
+
+test('NL invoice of 2 x 4999 has tax 2100 and total 12098', () => {
+  const r = calculateInvoice({ region: 'NL', lines: [{ description: 'x', quantity: 2, unitPriceCents: 4999 }] });
+  assert.equal(r.subtotalCents, 9998);
+  assert.equal(r.discountCents, 0);
+  assert.equal(r.taxCents, 2100);
+  assert.equal(r.totalCents, 12098);
+  assert.equal(r.taxRatePercent, 21);
+});
+
+test('nl and " NL " are refused as unknown regions', () => {
+  assert.throws(() => taxFor(10000, 'nl'), { message: 'Unknown tax region: nl' });
+  assert.throws(() => taxFor(10000, ' NL '), { message: 'Unknown tax region:  NL ' });
+});
