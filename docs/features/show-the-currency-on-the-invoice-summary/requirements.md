@@ -1,4 +1,4 @@
-Status: Draft — NOT ready for /design (2 functional questions open, see Open questions)
+Status: Groomed — ready for /design
 
 ## Epic
 Standalone.
@@ -62,14 +62,15 @@ Scenario confirmation: no person was available in this unattended session; each 
 - As a member of the billing team, I want the rules document to say currency is only a label, so that nobody assumes conversion happens. (Scenario 6)
 
 ## Functional requirements
-1. REQ-1 (Scenario 1): `calculateInvoice` accepts an optional `currency` of exactly `"EUR"`, `"GBP"`, `"USD"` or `"INR"` (case-sensitive).
+1. REQ-1 (Scenario 1): `calculateInvoice` accepts an optional `currency` of exactly `"EUR"`, `"GBP"`, `"USD"` or `"INR"` (case-sensitive). An input `currency` of `null` or `undefined` counts as missing.
 2. REQ-2 (Scenario 1): The result has `currency` equal to the value given.
 3. REQ-3 (Scenario 1): No amount changes because of the currency; subtotal, discount, tax and total equal those of the same invoice without it.
-4. REQ-4 (Scenario 2): When no currency is given, the result has `currency: null` and all other values are as today.
+4. REQ-4 (Scenario 2): When no currency is given (missing, `null` or `undefined`), the result has `currency: null` and all other values are as today.
 5. REQ-5 (Scenario 3): Any other value (e.g. `"eur"`, `"JPY"`, `""`, a number) is refused with the error `Unknown currency: <value>`, and no partial result is returned.
 6. REQ-6 (Scenario 4): When the result has a currency, `formatInvoiceSummary` ends every amount line with one space and the code: `Subtotal: 99.98 EUR`, `Discount: -10.00 EUR` (only when there is a discount), `Tax: 21.00 EUR`, `Total: 120.98 EUR`.
 7. REQ-7 (Scenario 5): When the result has no currency (`null` or missing), the summary text is exactly as today.
-8. REQ-8 (Scenario 6): `docs/domain/pricing-rules.md` has exactly one new bullet under "Amounts", with the ticket's wording.
+8. REQ-8 (Scenario 4): When the result has a `currency` that is not one of the four codes (a hand-built object), `formatInvoiceSummary` throws `Not a calculated invoice`.
+9. REQ-9 (Scenario 6): `docs/domain/pricing-rules.md` has exactly one new bullet under "Amounts", with the ticket's wording.
 
 ## Non-functional requirements
 - Money stays integer cents; the currency is a string label and never takes part in arithmetic.
@@ -89,8 +90,9 @@ Scenario confirmation: no person was available in this unattended session; each 
 - Case-insensitive currency codes or other codes (e.g. `JPY`).
 
 ## Open questions
-- [ ] Functional: is an input `currency` of `null` or `undefined` treated as "missing" (result `currency: null`), or refused as `Unknown currency: null`? Ticket says only "missing". — owner: requester / billing team
-- [ ] Functional: what should `formatInvoiceSummary` do with a result whose `currency` is present but not one of the four codes (a hand-built object, e.g. `"JPY"`)? Show it, ignore it, or throw `Not a calculated invoice`? — owner: requester / billing team
+- [x] Is input `currency` `null`/`undefined` treated as missing? Yes (REQ-1, REQ-4) — answered by chetansharmapsi, 2026-12-11.
+- [x] Summary of a result with an unlisted `currency`? Throw `Not a calculated invoice` (REQ-8) — answered by chetansharmapsi, 2026-12-11.
+- No open functional questions remain.
 
 ## Acceptance criteria
 - AC-1 (Scenario 1): `calculateInvoice` with currency `EUR`, `GBP`, `USD` and `INR` each returns `currency` equal to that code and does not throw.
@@ -100,4 +102,6 @@ Scenario confirmation: no person was available in this unattended session; each 
 - AC-5 (Scenario 4): The ticket example yields exactly `Subtotal: 99.98 EUR\nTax: 19.00 EUR\nTotal: 118.98 EUR`.
 - AC-6 (Scenario 4): With a discount and a currency, the line `Discount: -10.00 EUR` appears between Subtotal and Tax.
 - AC-7 (Scenario 5): A result with `currency: null`, and one without a `currency` property, give the same summary text as today.
-- AC-8 (Scenario 6): `docs/domain/pricing-rules.md` has the one new bullet under "Amounts", and no other change.
+- AC-8 (Scenario 2): Input `currency: null` and `currency: undefined` give `currency: null` in the result and do not throw.
+- AC-9 (Scenario 4): `formatInvoiceSummary` on a result with `currency: "JPY"` throws `Not a calculated invoice`.
+- AC-10 (Scenario 6): `docs/domain/pricing-rules.md` has the one new bullet under "Amounts", and no other change.
